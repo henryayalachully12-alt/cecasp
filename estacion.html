@@ -143,7 +143,7 @@ footer{background:var(--f9);color:var(--dm)}.copy{border-color:var(--dl)}.fc h3{
 .sx-photo{position:absolute;inset:-3%;z-index:-8;background:url(img/estacion.jpg) 50% 40%/cover no-repeat;animation:kb 40s ease-in-out infinite alternate;transition:filter 1.2s}
 @keyframes kb{from{transform:scale(1)}to{transform:scale(1.07) translate(-1%,.6%)}}
 .sx.dia .sx-photo{filter:saturate(1.08) contrast(1.06) brightness(.97)}
-.sx.gris .sx-photo{filter:saturate(.3) contrast(1) brightness(.9)}
+.sx.gris .sx-photo{filter:saturate(.62) contrast(.97) brightness(1.03)}
 .sx.llueve .sx-photo{filter:saturate(.3) contrast(1.02) brightness(.58) blur(.8px)}
 .sx.alba .sx-photo,.sx.tarde .sx-photo{filter:saturate(.85) contrast(1.12) brightness(.7)}
 .sx.noche .sx-photo{filter:saturate(.35) contrast(1.15) brightness(.42)}
@@ -154,7 +154,10 @@ footer{background:var(--f9);color:var(--dm)}.copy{border-color:var(--dl)}.fc h3{
 .sx.tarde .sx-grade{opacity:1;mix-blend-mode:overlay;background:linear-gradient(180deg,#2d2a6b 0%,#c4456a 28%,#ff7a3a 50%,#4a2a20 100%)}
 .sx.noche .sx-grade{opacity:1;mix-blend-mode:multiply;background:linear-gradient(180deg,#4a6fb8 0%,#3f5c94 50%,#56677a 100%)}
 .sx.llueve .sx-grade{opacity:.9;mix-blend-mode:multiply;background:linear-gradient(180deg,#9aa6b2 0%,#b7c0c6 50%,#a49b8c 100%)}
-.sx.gris .sx-grade{opacity:.72;mix-blend-mode:multiply;background:linear-gradient(180deg,#9aa6b2 0%,#b7c0c6 50%,#a49b8c 100%)}
+.sx.gris .sx-grade{opacity:.6;mix-blend-mode:soft-light;background:linear-gradient(180deg,#f2f5f8 0%,#d6dee4 42%,#a9b3ae 100%)}
+/* cielo cubierto: luz blanca difusa, nubes densas y el sol como un brillo tenue detrás de ellas */
+.sx.gris .sx-haze i{background:radial-gradient(closest-side,rgba(246,248,250,.9),rgba(226,232,237,.4) 60%,transparent);filter:blur(26px)}
+.sx.gris .sx-orb{opacity:.55;animation:none;background:radial-gradient(circle,rgba(255,255,250,.5) 0 6%,rgba(245,246,240,.22) 16%,rgba(235,238,240,.08) 32%,transparent 55%)}
 /* estrellas: solo en el cielo, de noche */
 .sx-stars{position:absolute;inset:0 0 45% 0;z-index:-6;opacity:0;transition:opacity 1.2s;
  -webkit-mask-image:linear-gradient(180deg,#000 40%,transparent);mask-image:linear-gradient(180deg,#000 40%,transparent);
@@ -174,7 +177,7 @@ footer{background:var(--f9);color:var(--dm)}.copy{border-color:var(--dl)}.fc h3{
 .sx-orb i{position:absolute;border-radius:50%;left:50%;top:50%;pointer-events:none}
 .sx-orb i:nth-child(1){width:90px;height:90px;margin:-45px;transform:translate(-210px,140px);background:radial-gradient(circle,rgba(160,220,255,0) 55%,rgba(160,220,255,.22) 66%,rgba(160,220,255,0) 74%)}
 .sx-orb i:nth-child(2){width:34px;height:34px;margin:-17px;transform:translate(-330px,220px);background:radial-gradient(circle,rgba(255,210,150,.28),transparent 70%)}
-.sx.gris .sx-orb{opacity:.38}.sx.gris .sx-orb i,.sx.llueve .sx-orb i,.sx.noche .sx-orb i{display:none}.sx.llueve .sx-orb{opacity:.18}
+.sx.gris .sx-orb i,.sx.llueve .sx-orb i,.sx.noche .sx-orb i{display:none}.sx.llueve .sx-orb{opacity:.18}
 .sx.alba .sx-orb,.sx.tarde .sx-orb{background:radial-gradient(circle,rgba(255,240,210,1) 0 2.8%,rgba(255,180,110,.75) 5%,rgba(255,130,70,.35) 14%,rgba(255,100,60,.14) 30%,transparent 60%)}
 .sx.noche .sx-orb{width:300px;height:300px;margin:-150px 0 0 -150px;mix-blend-mode:normal;animation:none;
  background:radial-gradient(circle at 50% 50%,#fbf7e8 0 7.5%,rgba(235,240,255,.35) 9%,rgba(190,205,255,.12) 22%,transparent 55%)}
@@ -189,6 +192,9 @@ footer{background:var(--f9);color:var(--dm)}.copy{border-color:var(--dl)}.fc h3{
  radial-gradient(48% 62% at 84% 50%,rgba(4,10,7,.5),rgba(4,10,7,.18) 55%,transparent 75%),
  linear-gradient(180deg,rgba(4,10,7,.6) 0%,rgba(4,10,7,0) 20%,rgba(4,10,7,0) 60%,rgba(4,10,7,.55) 100%);
  box-shadow:inset 0 0 240px 40px rgba(0,0,0,.5)}
+.sx.gris .sx-shade{background:linear-gradient(90deg,rgba(4,10,7,.74) 0%,rgba(4,10,7,.5) 26%,rgba(4,10,7,.12) 50%,rgba(4,10,7,0) 62%),
+ radial-gradient(48% 62% at 84% 50%,rgba(4,10,7,.42),rgba(4,10,7,.12) 55%,transparent 75%),
+ linear-gradient(180deg,rgba(4,10,7,.4) 0%,rgba(4,10,7,0) 16%,rgba(4,10,7,0) 62%,rgba(4,10,7,.5) 100%);box-shadow:inset 0 0 200px 30px rgba(0,0,0,.32)}
 /* difuminado hacia la sección de abajo */
 .sx-fade{position:absolute;left:0;right:0;bottom:-1px;height:90px;z-index:-1;pointer-events:none;background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--bg) 55%,transparent) 60%,var(--bg))}
 .sx-in{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center;padding:72px 20px 120px;width:100%}
