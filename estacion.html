@@ -417,7 +417,7 @@ nav#menu a{gap:12px;padding:9px 12px}nav#menu a b{font-size:14.5px}nav#menu a sm
 /* ===== tabla: color según el valor y marcas de máximo y mínimo ===== */
 .dv td.mx::after,.dv td.mn::after{font-size:9px;margin-left:4px;vertical-align:1px}.dv td.mx::after{content:"▲";color:#ff9a4a}.dv td.mn::after{content:"▼";color:#5ab4ff}
 .tleg{display:flex;flex-wrap:wrap;gap:6px 16px;margin:-4px 0 12px;font-size:12.5px;color:#8a9a90}.tleg i{font-style:normal}.tleg .u{color:#ff9a4a}.tleg .d{color:#5ab4ff}
-.tleg .e{color:#c8b38a;font-weight:700}.dv tr.est td:first-child{color:#c8b38a;font-style:italic}
+.tleg .e{color:#c8b38a;font-weight:700}.dv tr.est td:first-child{color:#c8b38a;font-style:italic}.dv tr.imp td{color:#8a9a90;font-style:italic;background:repeating-linear-gradient(135deg,transparent 0 6px,rgba(200,179,138,.05) 6px 12px)!important}.dv tr.imp td:first-child em{color:#c8b38a;font-size:.85em;font-weight:700}
 .tleg .g{display:inline-block;width:46px;height:8px;border-radius:99px;vertical-align:middle;margin-right:6px;background:linear-gradient(90deg,rgba(255,154,74,.08),rgba(255,154,74,.4))}
 @media(max-width:820px){.dv .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.dv .stats span{padding:10px 12px;font-size:9.5px;letter-spacing:.1em}.dv .stats b{font-size:18px}.dv .tools{grid-template-columns:1fr}.ctab span{display:none}.ctab.on span{display:inline}}
 
@@ -580,7 +580,7 @@ nav#menu .mn-items a>i{width:44px;font:inherit;letter-spacing:0;color:#c8d3cc}na
  <div class="stats" id="stats"></div><p class="sub" id="hint"></p>
  <div class="cbox"><div class="chead"><div><b id="ctitle">Gráfica</b><span id="csub"></span></div><em>Datos de la estación</em></div><div class="chart"><canvas id="ch" aria-label="Gráfica del parámetro elegido"></canvas></div></div>
  <div class="dv-bh"><h3>Registro de lecturas</h3><span>Las 60 lecturas más recientes del periodo elegido</span></div>
- <p class="tleg"><span><i class="g"></i>más intenso = valor más alto</span><span><i class="u">▲</i> máximo de la tabla</span><span><i class="d">▼</i> mínimo de la tabla</span><span><i class="e">≈</i> hora estimada (lectura enviada con retraso)</span></p>
+ <p class="tleg"><span><i class="g"></i>más intenso = valor más alto</span><span><i class="u">▲</i> máximo de la tabla</span><span><i class="d">▼</i> mínimo de la tabla</span><span><i class="e">≈</i> hora estimada (lectura enviada con retraso)</span><span><i class="e">est.</i> valor estimado (la estación no envió datos)</span></p>
  <div class="scroll"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
  <div class="dv-bh"><h3>Descargar datos históricos</h3><span>Se abren en Excel</span></div>
  <p class="dv-note">Las gráficas de lecturas muestran hasta 30 días; la ETo y la ETc pueden verse con todo el historial. Para trabajar con los datos completos, descarga los archivos.</p>
@@ -637,6 +637,29 @@ sel.innerHTML=P.map(function(p,i){return "<option value="+i+">"+p[0]+"</option>"
 function iso(d){return d.toISOString().slice(0,10)}
 var P0,T0=0;
 function datos(){if(!P0||Date.now()-T0>6e4){T0=Date.now();P0=fetch("data/reciente.json?t="+Math.floor(Date.now()/6e4)).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){window.EST=new Set(j.estimadas||[]);return j.rows.map(function(r){var o={};j.cols.forEach(function(c,i){o[c]=r[i]});return o})})}return P0}
+/* Huecos sin datos (la estación dejó de enviar): se estiman SOLO para mostrar en gráficas y tabla, marcados como estimados.
+   Método: patrón diario de los 7 días anteriores a la misma hora + corrección lineal para empalmar con las lecturas reales
+   de antes y después del hueco. No se estima lluvia, hoja, viento dirección ni batería, ni se guarda nada en los datos. */
+var EV=["temp","rh","dp","sun","was","wgust","soilt","soilw","press"],GAPMAX=12*36e5;
+function ms(ts){return Date.parse(ts+":00Z")}
+function rellenar(A){if(A.length<3)return A;var T=A.map(function(r){return ms(r.ts)}),out=[];
+ function near(t){var lo=0,hi=T.length-1;while(lo<hi){var m=(lo+hi)>>1;if(T[m]<t)lo=m+1;else hi=m}var b=lo;if(lo>0&&Math.abs(T[lo-1]-t)<Math.abs(T[lo]-t))b=lo-1;return Math.abs(T[b]-t)<=20*6e4?A[b]:null}
+ function pat(k,t){var s=0,c=0;for(var d=1;d<=7;d++){var r=near(t-d*864e5);if(r&&!r._e&&typeof r[k]=="number"){s+=r[k];c++}}return c?s/c:null}
+ for(var i=0;i<A.length;i++){if(i>0){var t0=T[i-1],t1=T[i],g=t1-t0;
+   if(g>45*6e4&&g<=GAPMAX){var a=A[i-1],b=A[i];
+    for(var t=t0+30*6e4;t<t1-15*6e4;t+=30*6e4){var f=(t-t0)/g,r={ts:new Date(t).toISOString().slice(0,16),_e:1};
+     EV.forEach(function(k){var va=a[k],vb=b[k];if(typeof va!="number"||typeof vb!="number")return;
+      var p=pat(k,t),pa=pat(k,t0),pb=pat(k,t1),ok=p!=null&&pa!=null&&pb!=null,v;
+      if(ok&&k=="sun"){var q=function(x,y){return y<40?1:Math.min(2,Math.max(0,x/y))},ra=q(va,pa),rb=q(vb,pb);v=p*(ra+(rb-ra)*f)}  // radiación: proporción (día nublado = fracción del patrón)
+      else v=ok?p+(va-pa)+((vb-pb)-(va-pa))*f:va+(vb-va)*f;
+      if(k=="rh")v=Math.min(100,Math.max(1,v));if(k=="sun"||k=="was"||k=="wgust"||k=="soilw")v=Math.max(0,v);
+      r[k]=k=="sun"?Math.round(v):Math.round(v*10)/10});
+     out.push(r)}}}
+  out.push(A[i])}
+ return out}
+function estF(){return series().idx.map(function(i){return i!=null&&!!D[i]._e})}
+var SEG=function(F){return{borderDash:function(x){return F[x.p0DataIndex]||F[x.p1DataIndex]?[6,5]:undefined}}};
+var EHINT=" Los tramos punteados son valores estimados para las horas en que la estación no envió datos.";
 function f(v,u){return v==null?"–":v+(u?" "+u:"")}
 function dm(t){return t.slice(8,10)+"/"+t.slice(5,7)+" "+t.slice(11)}
 function tile(l,v,h){return '<div class="tile"><span>'+l+'</span><b>'+v+'</b>'+(h?'<small>'+h+'</small>':'')+'</div>'}
@@ -831,12 +854,12 @@ function latest(){datos().then(function(A){var L=A[A.length-1],m=Math.round((Dat
 var AV=null;
 function span(){var v=+per.value;if(!v||v>30)v=30;var b=AV?AV[1]:iso(new Date(Date.now()-5*36e5));return [iso(new Date(Date.parse(b)-(v-1)*864e5)),b]}
 function fillPer(A){AV=[A[0].ts.slice(0,10),A[A.length-1].ts.slice(0,10)]}
-function load(){datos().then(function(A){fillPer(A);var s=span();D=A.filter(function(r){var d=r.ts.slice(0,10);return d>=s[0]&&d<=s[1]});if($("parametros").classList.contains("on"))draw();table()}).catch(function(){})}
+function load(){datos().then(function(A){fillPer(A);var s=span();D=rellenar(A).filter(function(r){var d=r.ts.slice(0,10);return d>=s[0]&&d<=s[1]});if($("parametros").classList.contains("on"))draw();table()}).catch(function(){})}
 function table(){var R=D.slice(-60).reverse(),HT={temp:"255,154,74",dmintemp:"90,180,255",dmaxtemp:"255,154,74",rh:"90,180,255",dp:"90,180,255",sun:"255,200,61",was:"70,214,168",wgust:"70,214,168",soilt:"217,160,102",vbatt:"143,216,168"},ex={},seen={};
- TK.forEach(function(x){var a=R.map(function(r){return r[x[1]]}).filter(function(v){return typeof v=="number"});if(a.length)ex[x[1]]=[Math.min.apply(0,a),Math.max.apply(0,a)]});
+ TK.forEach(function(x){var a=R.filter(function(r){return !r._e}).map(function(r){return r[x[1]]}).filter(function(v){return typeof v=="number"});if(a.length)ex[x[1]]=[Math.min.apply(0,a),Math.max.apply(0,a)]});
  $("th").innerHTML="<tr><th>Fecha y hora</th>"+TK.map(function(x){return "<th>"+x[0]+(x[2]?"<small>"+x[2]+"</small>":"")+"</th>"}).join("")+"</tr>";
- $("tb").innerHTML=R.map(function(r){var es=window.EST&&EST.has(r.ts);return "<tr"+(es?' class="est"':"")+"><td"+(es?' title="Hora estimada: la estación envió esta lectura junto con otras al recuperar la conexión"':"")+">"+(es?"≈ ":"")+dm(r.ts)+"</td>"+TK.map(function(x){var k=x[1],v=r[k],e=ex[k],st="",cl="";
-  if(typeof v=="number"&&e&&e[1]>e[0]){if(HT[k])st=' style="background:rgba('+HT[k]+','+(.05+(v-e[0])/(e[1]-e[0])*.32).toFixed(2)+')"';
+ $("tb").innerHTML=R.map(function(r){var es=window.EST&&EST.has(r.ts),im=r._e;return "<tr"+(im?' class="imp"':es?' class="est"':"")+"><td"+(im?' title="Valores estimados: la estación no envió datos a esta hora"':es?' title="Hora estimada: la estación envió esta lectura junto con otras al recuperar la conexión"':"")+">"+(es?"≈ ":"")+dm(r.ts)+(im?" <em>est.</em>":"")+"</td>"+TK.map(function(x){var k=x[1],v=r[k],e=ex[k],st="",cl="";
+  if(typeof v=="number"&&e&&e[1]>e[0]&&!r._e){if(HT[k])st=' style="background:rgba('+HT[k]+','+(.05+(v-e[0])/(e[1]-e[0])*.32).toFixed(2)+')"';
    if(v==e[1]&&!seen[k+"x"]){cl=' class="mx"';seen[k+"x"]=1}else if(v==e[0]&&!seen[k+"n"]){cl=' class="mn"';seen[k+"n"]=1}}
   return "<td"+st+cl+">"+(v==null?"–":v)+"</td>"}).join("")+"</tr>"}).join("")}
 function ax(){return{t:"#a9b8ae",g:"rgba(255,255,255,.07)"}}
@@ -856,18 +879,18 @@ function draw(){if(window.ctSync)ctSync();if(chart)chart.destroy();var k=kind.va
  if(k=="eto")return gEto(t);if(k=="etc")return gEtc(t);
  if(!D.length)return;
  ({line:gLine,daily:gDaily,dual:gDual,rose:gRose,rain:gRain})[k]()}
-function gLine(){var p=P[sel.value],c=ax(),v=D.map(function(r){return r[p[1]]}).filter(function(x){return x!=null}),u=p[3]?" "+p[3]:"",n=function(x){return r1(x)+u};
- $("hint").textContent=H[p[1]]||"";
+function gLine(){var p=P[sel.value],c=ax(),F=estF(),v=D.filter(function(r){return !r._e}).map(function(r){return r[p[1]]}).filter(function(x){return x!=null}),u=p[3]?" "+p[3]:"",n=function(x){return r1(x)+u};
+ $("hint").textContent=(H[p[1]]||"")+(F.indexOf(true)>=0&&EV.indexOf(p[1])>=0?EHINT:"");
  if(v.length)chips([["Máxima",n(Math.max.apply(0,v))],["Mínima",n(Math.min.apply(0,v))],["Promedio",n(avg(v))]]);
- make({type:"line",data:{labels:series().lab,datasets:[{label:p[0]+u,data:line(p[1]),borderColor:p[2],backgroundColor:grad(p[2]),fill:true,tension:.35,spanGaps:false,pointRadius:D.length>120?0:2.5,pointBackgroundColor:p[2]}]},options:opts(c,{plugins:{legend:{display:false}}})})}
+ make({type:"line",data:{labels:series().lab,datasets:[{label:p[0]+u,data:line(p[1]),borderColor:p[2],backgroundColor:grad(p[2]),fill:true,tension:.35,spanGaps:false,segment:SEG(F),pointRadius:F.map(function(e){return e||D.length>120?0:2.5}),pointBackgroundColor:p[2]}]},options:opts(c,{plugins:{legend:{display:false}}})})}
 function gDaily(){var m={},c=ax();D.forEach(function(r){(m[r.ts.slice(0,10)]=m[r.ts.slice(0,10)]||[]).push(r)});var k=Object.keys(m).sort(),mn=[],mx=[],av=[];
- k.forEach(function(d){var a=m[d],t=a.map(function(r){return r.temp}).filter(function(x){return x!=null}),lo=a.map(function(r){return r.dmintemp}).filter(function(x){return x!=null}),hi=a.map(function(r){return r.dmaxtemp}).filter(function(x){return x!=null});
+ k.forEach(function(d){var a=m[d],t=a.filter(function(r){return !r._e}).map(function(r){return r.temp}).filter(function(x){return x!=null}),lo=a.map(function(r){return r.dmintemp}).filter(function(x){return x!=null}),hi=a.map(function(r){return r.dmaxtemp}).filter(function(x){return x!=null});
   mn.push(Math.min.apply(0,lo.length?lo:t));mx.push(Math.max.apply(0,hi.length?hi:t));av.push(r1(avg(t)))});
  $("hint").textContent="Cada barra va de la temperatura mínima a la máxima del día; la línea es el promedio.";
  chips([["Máxima",r1(Math.max.apply(0,mx))+" °C"],["Mínima",r1(Math.min.apply(0,mn))+" °C"],["Promedio",r1(avg(av))+" °C"]]);
  make({data:{labels:k.map(function(d){return d.slice(8,10)+"/"+d.slice(5,7)}),datasets:[{type:"bar",label:"Mín–máx (°C)",data:k.map(function(d,i){return [mn[i],mx[i]]}),backgroundColor:"#ffc83d88",borderColor:"#ffb347",borderWidth:1,borderRadius:6},{type:"line",label:"Promedio (°C)",data:av,borderColor:"#46d6a8",backgroundColor:"#46d6a8",tension:.3,pointRadius:4}]},options:opts(c)})}
-function gDual(){var c=ax();$("hint").textContent="Cuando sube la temperatura, la humedad relativa suele bajar.";
- make({type:"line",data:{labels:series().lab,datasets:[{label:"Temperatura (°C)",data:line("temp"),borderColor:"#ffb347",tension:.3,pointRadius:0,yAxisID:"y"},{label:"Humedad (%)",data:line("rh"),borderColor:"#5ab4ff",tension:.3,pointRadius:0,yAxisID:"y1"}]},options:opts(c,{scales:{y1:{position:"right",ticks:{color:c.t},grid:{drawOnChartArea:false}}}})})}
+function gDual(){var c=ax(),F=estF();$("hint").textContent="Cuando sube la temperatura, la humedad relativa suele bajar."+(F.indexOf(true)>=0?EHINT:"");
+ make({type:"line",data:{labels:series().lab,datasets:[{label:"Temperatura (°C)",data:line("temp"),borderColor:"#ffb347",tension:.3,pointRadius:0,segment:SEG(F),yAxisID:"y"},{label:"Humedad (%)",data:line("rh"),borderColor:"#5ab4ff",tension:.3,pointRadius:0,segment:SEG(F),yAxisID:"y1"}]},options:opts(c,{scales:{y1:{position:"right",ticks:{color:c.t},grid:{drawOnChartArea:false}}}})})}
 function gRose(){var c=ax(),N=["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSO","SO","OSO","O","ONO","NO","NNO"],cnt=[],sp=[],tot=0,i;
  if(D[0].wdir===undefined){$("hint").textContent="Esta gráfica estará disponible en unos minutos, cuando se actualicen los datos.";return}
  for(i=0;i<16;i++){cnt.push(0);sp.push(0)}
