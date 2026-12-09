@@ -416,10 +416,10 @@ fecha,id,cultivo,campo,dia_en_campo,etapa,kc,eto_mm,etc_mm,lamina_bruta_mm,compl
 2026-12-08,9,Maní,Campo Experimental 3,57,Desarrollo,1.063,5.04,5.36,5.96,True
 2026-12-08,10,Nabo,Campo Experimental 3,56,Media,1.1,5.04,5.55,6.16,True
 2026-12-08,13,Quinua,Campo Experimental 4,56,Desarrollo,0.938,5.04,4.73,5.26,True
-2026-12-09,1,Berenjena,Campo Experimental 1,57,Desarrollo,0.951,1.38,1.32,1.46,True
-2026-12-09,4,Pepinillo,Campo Experimental 1,57,Media,1.0,1.38,1.38,1.54,True
-2026-12-09,5,Frijol,Campo Experimental 2,57,Media,1.05,1.38,1.45,1.61,True
-2026-12-09,6,Caupí,Campo Experimental 2,58,Media,1.15,1.38,1.59,1.77,True
-2026-12-09,9,Maní,Campo Experimental 3,58,Desarrollo,1.088,1.38,1.51,1.67,True
-2026-12-09,10,Nabo,Campo Experimental 3,57,Media,1.1,1.38,1.52,1.69,True
-2026-12-09,13,Quinua,Campo Experimental 4,57,Desarrollo,0.952,1.38,1.32,1.46,True
+2026-12-09,1,Berenjena,Campo Experimental 1,57,Desarrollo,0.951,1.55,1.48,1.64,True
+2026-12-09,4,Pepinillo,Campo Experimental 1,57,Media,1.0,1.55,1.55,1.73,True
+2026-12-09,5,Frijol,Campo Experimental 2,57,Media,1.05,1.55,1.63,1.81,True
+2026-12-09,6,Caupí,Campo Experimental 2,58,Media,1.15,1.55,1.79,1.98,True
+2026-12-09,9,Maní,Campo Experimental 3,58,Desarrollo,1.088,1.55,1.69,1.88,True
+2026-12-09,10,Nabo,Campo Experimental 3,57,Media,1.1,1.55,1.71,1.9,True
+2026-12-09,13,Quinua,Campo Experimental 4,57,Desarrollo,0.952,1.55,1.48,1.64,True
