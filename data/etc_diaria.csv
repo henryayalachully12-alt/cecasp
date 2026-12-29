@@ -545,6 +545,6 @@ fecha,id,cultivo,campo,dia_en_campo,etapa,kc,eto_mm,etc_mm,lamina_bruta_mm,compl
 2026-12-28,9,Maní,Campo Experimental 3,77,Media,1.15,3.13,3.6,4.0,True
 2026-12-28,13,Quinua,Campo Experimental 4,76,Media,1.0,3.13,3.13,3.48,True
 2026-12-29,1,Berenjena,Campo Experimental 1,77,Media,1.05,0.33,0.35,0.39,False
-2026-12-29,6,Caupí,Campo Experimental 2,78,Media,1.15,0.33,0.38,0.43,False
-2026-12-29,9,Maní,Campo Experimental 3,78,Media,1.15,0.33,0.38,0.43,False
+2026-12-29,6,Caupí,Campo Experimental 2,78,Media,1.15,0.33,0.38,0.42,False
+2026-12-29,9,Maní,Campo Experimental 3,78,Media,1.15,0.33,0.38,0.42,False
 2026-12-29,13,Quinua,Campo Experimental 4,77,Media,1.0,0.33,0.33,0.37,False
